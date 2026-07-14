@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A hacker-themed blog platform with secure authentication. Create, read, update, and delete blog posts with JWT-based security." />
+  <title>NexBlog — Hacker Terminal Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Three.js 3D Background Canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Scanline Overlay -->
+  <div class="scanline-overlay"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="#" class="nav-logo" id="nav-logo">
+        <span class="logo-bracket">[</span>NexBlog<span class="logo-bracket">]</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#" class="nav-link" data-view="home" id="nav-home">~/home</a></li>
+        <li class="nav-auth-hide"><a href="#" class="nav-link" data-view="login" id="nav-login">~/login</a></li>
+        <li class="nav-auth-hide"><a href="#" class="nav-link" data-view="register" id="nav-register">~/register</a></li>
+        <li class="nav-auth-show hidden"><a href="#" class="nav-link" data-view="create" id="nav-create">~/new_post</a></li>
+        <li class="nav-auth-show hidden"><a href="#" class="nav-link nav-logout" id="nav-logout">~/logout</a></li>
+        <li class="nav-auth-show hidden"><span class="nav-user" id="nav-user"></span></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+
+    <!-- Home / Feed View -->
+    <section class="view" id="view-home">
+      <div class="section-header">
+        <h1 class="glitch-title" data-text="> blog_feed">
+          <span class="prompt">&gt;</span> blog_feed
+        </h1>
+        <p class="section-sub">Latest transmissions from the network</p>
+      </div>
+      <div class="posts-grid" id="posts-grid">
+        <!-- Posts rendered by JS -->
+      </div>
+      <div class="empty-state hidden" id="empty-state">
+        <div class="terminal-box">
+          <p><span class="prompt">$</span> ls ./posts</p>
+          <p class="dim">No posts found. The feed is empty.</p>
+          <p class="dim">Be the first to transmit.</p>
+        </div>
+      </div>
+      <div class="loading-indicator hidden" id="loading-home">
+        <div class="spinner"></div>
+        <p>Fetching transmissions...</p>
+      </div>
+    </section>
+
+    <!-- Single Post View -->
+    <section class="view hidden" id="view-post">
+      <div class="post-full" id="post-full">
+        <!-- Single post rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Login View -->
+    <section class="view hidden" id="view-login">
+      <div class="form-container">
+        <h1 class="form-title">
+          <span class="prompt">&gt;</span> authenticate
+        </h1>
+        <p class="form-sub">Enter your credentials to access the system</p>
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email" class="form-label">email:</label>
+            <input type="email" id="login-email" class="form-input" placeholder="user@nexblog.dev" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="login-password" class="form-label">password:</label>
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <div class="form-error hidden" id="login-error"></div>
+          <button type="submit" class="btn btn-primary" id="login-btn">
+            <span class="btn-text">$ login --execute</span>
+            <span class="btn-loading hidden">Processing...</span>
+          </button>
+        </form>
+        <p class="form-footer">
+          No account? <a href="#" data-view="register" class="form-link">~/register</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Register View -->
+    <section class="view hidden" id="view-register">
+      <div class="form-container">
+        <h1 class="form-title">
+          <span class="prompt">&gt;</span> create_account
+        </h1>
+        <p class="form-sub">Initialize a new user profile</p>
+        <form id="register-form" class="auth-form">
+          <div class="form-group">
+            <label for="register-username" class="form-label">username:</label>
+            <input type="text" id="register-username" class="form-input" placeholder="hacker_01" required minlength="3" autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="register-email" class="form-label">email:</label>
+            <input type="email" id="register-email" class="form-input" placeholder="user@nexblog.dev" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="register-password" class="form-label">password:</label>
+            <input type="password" id="register-password" class="form-input" placeholder="min 6 characters" required minlength="6" autocomplete="new-password" />
+          </div>
+          <div class="form-error hidden" id="register-error"></div>
+          <button type="submit" class="btn btn-primary" id="register-btn">
+            <span class="btn-text">$ register --create</span>
+            <span class="btn-loading hidden">Processing...</span>
+          </button>
+        </form>
+        <p class="form-footer">
+          Already have access? <a href="#" data-view="login" class="form-link">~/login</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- Create / Edit Post View -->
+    <section class="view hidden" id="view-editor">
+      <div class="form-container form-container-wide">
+        <h1 class="form-title" id="editor-title">
+          <span class="prompt">&gt;</span> <span id="editor-mode">new_post</span>
+        </h1>
+        <p class="form-sub" id="editor-sub">Compose your transmission</p>
+        <form id="post-form" class="post-editor-form">
+          <div class="form-group">
+            <label for="post-title-input" class="form-label">title:</label>
+            <input type="text" id="post-title-input" class="form-input" placeholder="Enter post title" required />
+          </div>
+          <div class="form-group">
+            <label for="post-content-input" class="form-label">content:</label>
+            <textarea id="post-content-input" class="form-input form-textarea" placeholder="Write your post content here..." required rows="12"></textarea>
+          </div>
+          <div class="form-error hidden" id="post-error"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="post-submit-btn">
+              <span class="btn-text">$ publish --now</span>
+              <span class="btn-loading hidden">Transmitting...</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="post-cancel-btn">$ cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/three-bg.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
